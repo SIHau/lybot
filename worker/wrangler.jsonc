@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lybot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  // 每 10 分鐘更新一部分立委名冊與委員會清單（見 src/data.ts）
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lybot",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ],
+  "vars": {
+    // Discord Developer Portal → General Information → Public Key
+    "DISCORD_PUBLIC_KEY": "REPLACE_WITH_DISCORD_PUBLIC_KEY",
+    "CURRENT_TERM": "11"
+  }
+  // Secret（不要寫在這裡）：LY_API_TOKEN，用 `npx wrangler secret put LY_API_TOKEN` 設定
+}
