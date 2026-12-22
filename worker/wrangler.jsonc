@@ -15,7 +15,7 @@
   ],
   "vars": {
     // Discord Developer Portal → General Information → Public Key
-    "DISCORD_PUBLIC_KEY": "REPLACE_WITH_DISCORD_PUBLIC_KEY",
+    "DISCORD_PUBLIC_KEY": "42ada437bafb745ce2958171ba9481785191019bc6548d324f77dd90f2f020a0",
     "CURRENT_TERM": "11"
   }
   // Secret（不要寫在這裡）：LY_API_TOKEN，用 `npx wrangler secret put LY_API_TOKEN` 設定
