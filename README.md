@@ -62,6 +62,45 @@ python lybot.py
 
 斜線指令第一次同步到 Discord 可能需要幾分鐘才會出現。
 
+## 部署到 Cloudflare Workers
+
+`worker/` 資料夾是同一個機器人的 Cloudflare Workers 版本（TypeScript），指令與功能和 `lybot.py` 相同，但不需要自己開著電腦或伺服器。
+
+- **運作方式**：Discord 把每個斜線指令、下拉選單與按鈕以 HTTP 請求送到 Worker（Interactions Endpoint），不使用常駐連線。
+- **資料儲存**：使用 Cloudflare D1。立委名冊與委員會清單由排程每 10 分鐘分批更新（現任屆期每 6 小時、舊屆期每 7 天），分頁按鈕的狀態與查詢紀錄也存在 D1。
+- **立法院 API Token**：立法院 API 會擋雲端主機的訪客請求（HTTP 429），Worker 需要設定歐噴資料庫（[data.openfun.tw](https://data.openfun.tw/user)）的 API Token。
+
+> Worker 與 `lybot.py` 只能擇一使用。設定 Interactions Endpoint URL 後，Discord 會把指令送到 Worker，請停止本機的 `python lybot.py`。
+
+### 部署步驟
+
+需要 Node.js 18 以上。
+
+```bash
+cd worker
+npm install
+npx wrangler login                                   # 或設定 CLOUDFLARE_API_TOKEN
+npx wrangler d1 create lybot                         # 把回傳的 database_id 填進 wrangler.jsonc
+npx wrangler d1 execute lybot --remote --file schema.sql
+npx wrangler secret put LY_API_TOKEN                 # 貼上歐噴 API Token
+npx wrangler deploy
+```
+
+`wrangler.jsonc` 的 `DISCORD_PUBLIC_KEY` 要填 Discord Developer Portal → General Information 的 Public Key。
+
+部署後註冊斜線指令，並把 Worker 網址設為 Interactions Endpoint URL：
+
+```bash
+DISCORD_BOT_TOKEN=你的機器人Token node scripts/register-commands.mjs --endpoint https://lybot.<你的子網域>.workers.dev/
+```
+
+第一次部署後，名冊約需 40 分鐘才會全部載入；載入前查詢立委會顯示「名冊仍在載入中」。
+
+### 與 Python 版的差異
+
+- 分頁按鈕在查詢後 6 小時內有效（Python 版為 2 分鐘），過期後按下會提示重新查詢。
+- 「現任」屆期會依名冊中最大的屆數自動判斷，改選後不用改程式；`CURRENT_TERM` 只在名冊載入前作為預設值。
+
 ## 指令使用方式
 
 ### `/立委 姓名`
