@@ -50,7 +50,8 @@ async function saveSnapshot(env: Env, key: string, value: unknown) {
 }
 
 /** 抓一整屆的立委（約 110～230 筆，1～3 頁） */
-async function refreshTerm(env: Env, term: number): Promise<number> {
+/** saveEmpty：沒有資料也記錄（API 沒有第 1 屆的資料，不記錄的話每次排程都會重抓） */
+async function refreshTerm(env: Env, term: number, saveEmpty = true): Promise<number> {
   const limit = 100;
   const records: Legislator[] = [];
   for (let page = 1; page <= 10; page++) {
@@ -67,7 +68,7 @@ async function refreshTerm(env: Env, term: number): Promise<number> {
     const totalPage = Number((data as { total_page?: number }).total_page || 0);
     if (raw.length < limit || (totalPage && page >= totalPage)) break;
   }
-  if (records.length) await saveSnapshot(env, `legislators:${term}`, records);
+  if (records.length || saveEmpty) await saveSnapshot(env, `legislators:${term}`, records);
   return records.length;
 }
 
@@ -106,7 +107,7 @@ export async function refreshSnapshot(env: Env): Promise<string[]> {
   if (age(`legislators:${current}`) > 6 * HOUR) {
     tasks.push({ label: `term ${current}`, run: () => refreshTerm(env, current) });
     // 順便偵測是否已有下一屆
-    tasks.push({ label: `term ${current + 1}`, run: () => refreshTerm(env, current + 1) });
+    tasks.push({ label: `term ${current + 1}`, run: () => refreshTerm(env, current + 1, false) });
   }
   for (let t = current - 1; t >= 1; t--) {
     if (age(`legislators:${t}`) > 7 * DAY) tasks.push({ label: `term ${t}`, run: () => refreshTerm(env, t) });
