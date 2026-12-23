@@ -17,6 +17,12 @@ import { type CommandResult, parseOptions } from "./options";
 import type { Env, Interaction } from "./types";
 import { handlePageButton } from "./views";
 
+export { GatewayPresence } from "./gateway";
+
+function gatewayStub(env: Env) {
+  return env.GATEWAY.get(env.GATEWAY.idFromName("presence"));
+}
+
 async function runCommand(env: Env, interaction: Interaction): Promise<CommandResult> {
   const opts = parseOptions(interaction);
   const user = interactionUser(interaction);
@@ -119,6 +125,12 @@ export default {
       refreshSnapshot(env).then((log) => {
         if (log.length) console.log("snapshot refresh:", log.join("; "));
       }),
+    );
+    // 確認 Gateway 連線還在（斷線或 Durable Object 被回收時重新連上）
+    ctx.waitUntil(
+      gatewayStub(env)
+        .ensure()
+        .catch((e) => console.error("gateway ensure failed", e)),
     );
   },
 } satisfies ExportedHandler<Env>;

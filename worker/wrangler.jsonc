@@ -6,6 +6,11 @@
   "observability": { "enabled": true },
   // 每 10 分鐘更新一部分立委名冊與委員會清單（見 src/data.ts）
   "triggers": { "crons": ["*/10 * * * *"] },
+  // 讓機器人顯示「上線」的 Gateway 連線（見 src/gateway.ts）
+  "durable_objects": {
+    "bindings": [{ "name": "GATEWAY", "class_name": "GatewayPresence" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GatewayPresence"] }],
   "d1_databases": [
     {
       "binding": "DB",
@@ -18,5 +23,7 @@
     "DISCORD_PUBLIC_KEY": "42ada437bafb745ce2958171ba9481785191019bc6548d324f77dd90f2f020a0",
     "CURRENT_TERM": "11"
   }
-  // Secret（不要寫在這裡）：LY_API_TOKEN，用 `npx wrangler secret put LY_API_TOKEN` 設定
+  // Secret（不要寫在這裡）：
+  //   LY_API_TOKEN       歐噴 API Token，用 `npx wrangler secret put LY_API_TOKEN` 設定
+  //   DISCORD_BOT_TOKEN  選填，設定後機器人會顯示「上線」
 }

@@ -83,6 +83,7 @@ npx wrangler login                                   # 或設定 CLOUDFLARE_API_
 npx wrangler d1 create lybot                         # 把回傳的 database_id 填進 wrangler.jsonc
 npx wrangler d1 execute lybot --remote --file schema.sql
 npx wrangler secret put LY_API_TOKEN                 # 貼上歐噴 API Token
+npx wrangler secret put DISCORD_BOT_TOKEN            # 選填：設定後機器人會顯示「上線」
 npx wrangler deploy
 ```
 
@@ -95,6 +96,10 @@ DISCORD_BOT_TOKEN=你的機器人Token node scripts/register-commands.mjs --endp
 ```
 
 第一次部署後，名冊約需 40 分鐘才會全部載入；載入前查詢立委會顯示「名冊仍在載入中」。
+
+### 上線狀態
+
+HTTP 互動型的機器人在 Discord 預設會一直顯示「離線」，但指令照常可用。設定 `DISCORD_BOT_TOKEN` 後，Worker 會用 Durable Object 維持一條 Gateway 連線，讓機器人顯示「上線」與「正在觀看 立法院資料」。這條連線不訂閱任何事件，只用來顯示狀態；設定後最多 10 分鐘（下一次排程）會連上。
 
 ### 與 Python 版的差異
 

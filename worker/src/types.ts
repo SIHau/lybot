@@ -1,5 +1,11 @@
 export interface Env {
   DB: D1Database;
+  /** 維持 Gateway 連線、讓機器人顯示上線的 Durable Object */
+  GATEWAY: DurableObjectNamespace<import("./gateway").GatewayPresence>;
+  /** Discord Bot Token（Secret，選填）：有設定才會連 Gateway 顯示上線 */
+  DISCORD_BOT_TOKEN?: string;
+  /** 測試用：覆寫 Gateway 位址 */
+  DISCORD_GATEWAY_URL?: string;
   /** Discord 應用程式的 Public Key（Developer Portal → General Information） */
   DISCORD_PUBLIC_KEY: string;
   /** 歐噴 data.openfun.tw 的 API Token（Secret，選填但強烈建議設定） */
